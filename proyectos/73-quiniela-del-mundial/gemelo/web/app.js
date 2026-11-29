@@ -109,14 +109,71 @@ function pintarReporte(r) {
       ${pintarFilas(b.filas)}</div>`).join('')}</div>`;
 }
 
-async function correr(tipo, n, destino, botones) {
-  document.querySelectorAll(botones).forEach((b) => b.classList.toggle('ring-2', b.dataset[tipo === 'situacion' ? 'sit' : 'preg'] === String(n)));
-  $(destino).innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant p-space-md">Consultando al gemelo&hellip;</p>';
-  const { status, datos } = await api(`${tipo}/${n}`);
-  $(destino).innerHTML = status === 200 ? pintarReporte(datos) : `<p class="text-error">${esc(datos.error || 'Error')}</p>`;
+// ---------------------------------------------------------------- entradas de cada situacion
+// Solo describe los campos del formulario (presentacion). Que significan y que se decide con
+// ellos lo hace Prolog: la pagina manda los valores tal cual a /api/situacion/N.
+const PART = [['ana', 'Ana'], ['beto', 'Beto'], ['carla', 'Carla'], ['diego', 'Diego'], ['elena', 'Elena'], ['fer', 'Fer']];
+const CRIT = [['mas_exactos', 'Más exactos'], ['menor_error_goles', 'Menor error de goles'], ['envio_mas_temprano', 'Envió primero'], ['ninguno', '(ninguno)']];
+const CAMPOS = {
+  1: { ayuda: 'Horas en segundos respecto a la hora PROGRAMADA de la semifinal s1 (14:00:00): -30 = 13:59:30, 10 = 14:00:10. Escribe «sin» si ese dato no existe.',
+       campos: [['quien', 'Participante', PART, 'carla'], ['l', 'Goles local (México)', 'num', 1], ['v', 'Goles visitante (Argentina)', 'num', 0],
+                ['inicio', 'Inicio real del partido (s)', 'txt', -30], ['srv', 'Hora del servidor (s)', 'txt', -10], ['disp', 'Hora de tu teléfono (s)', 'txt', -40]] },
+  2: { ayuda: 'c2 terminó 1-1 a los 90\', 2-2 con tiempo extra y Argentina ganó en penales. Escribe tu pronóstico y cambia qué entiende cada quiniela por «terminó».',
+       campos: [['l', 'Tu pronóstico: Argentina', 'num', 1], ['v', 'Tu pronóstico: Brasil', 'num', 1],
+                ['of_cuenta', 'Oficina: marcador que cuenta', [['reglamentario', '90 minutos'], ['con_prorroga', 'Con tiempo extra']], 'reglamentario'],
+                ['of_pen', 'Oficina: ¿penales definen ganador?', [['no', 'No'], ['si', 'Sí']], 'no'],
+                ['pr_cuenta', 'Prepa: marcador que cuenta', [['reglamentario', '90 minutos'], ['con_prorroga', 'Con tiempo extra']], 'con_prorroga'],
+                ['pr_pen', 'Prepa: ¿penales definen ganador?', [['no', 'No'], ['si', 'Sí']], 'si']] },
+  3: { ayuda: 'Cambia cuándo llegó la anulación del gol de Yamal (c4) y si existe el registro oficial del partido; sin él solo quedan las dos APIs externas.',
+       campos: [['var', 'Anulación del VAR', [['durante', 'Durante el partido (min 77)'], ['tras_final', 'Después del silbatazo final'], ['sin_var', 'No hubo anulación']], 'durante'],
+                ['registro', 'Registro oficial de c4', [['si', 'Sí existe'], ['no', 'No existe']], 'si']] },
+  4: { ayuda: 'Elige el orden de los criterios de desempate de cada quiniela. Si ninguno separa a dos participantes, Prolog reporta el empate en vez de inventar un orden.',
+       campos: [['of_1', 'Oficina: 1.er criterio', CRIT, 'mas_exactos'], ['of_2', 'Oficina: 2.º criterio', CRIT, 'envio_mas_temprano'],
+                ['pr_1', 'Prepa: 1.er criterio', CRIT, 'menor_error_goles'], ['pr_2', 'Prepa: 2.º criterio', CRIT, 'mas_exactos']] },
+  5: { ayuda: 'Elige la quiniela, a quién hacerle la pregunta al revés y cuánto vale el bono de campeón: con un bono más chico o más grande cambia quién «depende» y quién «ya no puede».',
+       campos: [['q', 'Quiniela', [['oficina', 'Oficina'], ['prepa', 'Prepa']], 'oficina'], ['quien', '¿Qué le falta a…?', PART, 'fer'],
+                ['campeon', 'Bono de campeón (pts)', 'num', 5]] },
+};
+
+let sitActual = null;
+function pintarCampos(n) {
+  const def = CAMPOS[n];
+  $('sit-form').hidden = false;
+  $('sit-ayuda').textContent = def.ayuda;
+  $('sit-campos').innerHTML = def.campos.map(([k, et, tipo, val]) => {
+    const base = 'w-full bg-surface-container-lowest text-on-surface font-body-sm text-body-sm px-space-sm py-1.5 rounded-lg shadow-sm focus:outline-none';
+    const ctl = Array.isArray(tipo)
+      ? `<select name="${k}" class="${base}">${tipo.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+      : `<input name="${k}" value="${esc(val)}" ${tipo === 'num' ? 'type="number" min="0"' : 'type="text"'} class="${base}">`;
+    return `<label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">${esc(et)}</span>${ctl}</label>`;
+  }).join('');
 }
 
-document.querySelectorAll('.b-sit').forEach((b) => b.addEventListener('click', () => correr('situacion', b.dataset.sit, 'sit-res', '.b-sit')));
+function pintarEjecucion(e) {
+  if (!e) return '';
+  return `<div class="bg-primary-container text-inverse-on-surface rounded-lg p-space-md font-mono text-[12px] flex flex-col gap-1">
+    <div class="flex flex-wrap justify-between gap-2"><span class="text-secondary-fixed font-bold">?- ${esc(e.consulta)}</span><span>${e.milisegundos} ms de inferencia en SWI-Prolog</span></div>
+    <div class="text-on-primary-container">${e.hechos_cambiados.length ? 'Hechos cambiados para esta ejecución (se restauran al terminar):' : 'Sin cambios a los hechos: escenario base.'}</div>
+    ${e.hechos_cambiados.map((h) => `<div>${esc(h)}</div>`).join('')}</div>`;
+}
+
+async function correr(tipo, n, destino, botones, query) {
+  document.querySelectorAll(botones).forEach((b) => b.classList.toggle('ring-2', b.dataset[tipo === 'situacion' ? 'sit' : 'preg'] === String(n)));
+  $(destino).innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant p-space-md">Ejecutando en Prolog&hellip;</p>';
+  const { status, datos } = await api(`${tipo}/${n}${query ? '?' + query : ''}`);
+  $(destino).innerHTML = status === 200 ? pintarEjecucion(datos.ejecucion) + '<div class="h-3"></div>' + pintarReporte(datos)
+                                        : `<p class="text-error">${esc(datos.error || 'Error')}</p>`;
+}
+
+function ejecutarSituacion() {
+  const q = new URLSearchParams(new FormData($('sit-form'))).toString();
+  correr('situacion', sitActual, 'sit-res', '.b-sit', q);
+}
+
+document.querySelectorAll('.b-sit').forEach((b) => b.addEventListener('click', () => {
+  sitActual = b.dataset.sit; pintarCampos(sitActual); ejecutarSituacion();
+}));
+$('sit-form').addEventListener('submit', (ev) => { ev.preventDefault(); ejecutarSituacion(); });
 document.querySelectorAll('.b-preg').forEach((b) => b.addEventListener('click', () => correr('pregunta', b.dataset.preg, 'preg-res', '.b-preg')));
 
 // ---------------------------------------------------------------- pronostico

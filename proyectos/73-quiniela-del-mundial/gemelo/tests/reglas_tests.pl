@@ -155,4 +155,16 @@ test(hipotesis_de_la_semifinal) :-
     D == conocido(0-0),
     decide(marcador(s1, oficial), conocido(0-1), _).
 
+test(situaciones_ejecutan_con_los_datos_elegidos) :-
+    situacion_reporte(1, _{inicio: 20, srv: 10}, R1),
+    R1.bloques = [B0 | _], B0.filas = [F0], F0.decision == "Aceptado",
+    situacion_reporte(1, _{srv: sin, disp: -50}, R2),
+    R2.bloques = [B2 | _], B2.filas = [F2], F2.decision == "No se sabe",
+    situacion_reporte(5, _{campeon: 0}, R5), sub_string(R5.resumen, _, _, _, "ya no pueden Beto, Fer").
+test(las_ejecuciones_no_dejan_rastro) :-
+    aggregate_all(count, ( pronostico(_, _, _, _) ; regla_quiniela(_, _, _) ; evento(_, _, _, _) ), N0),
+    forall(between(1, 5, N), situacion_reporte(N, _{l: 3, v: 3, var: sin_var, registro: no, of_1: ninguno, campeon: 9}, _)),
+    aggregate_all(count, ( pronostico(_, _, _, _) ; regla_quiniela(_, _, _) ; evento(_, _, _, _) ), N1),
+    N0 == N1, decide(pronostico(beto_s1), rechazado, _).
+
 :- end_tests(cinco_preguntas).

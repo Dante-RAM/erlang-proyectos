@@ -12,12 +12,18 @@ JavaScript.
 ```bash
 sudo apt install -y swi-prolog-nox                       # SWI-Prolog 9
 cd proyectos/73-quiniela-del-mundial/gemelo
-swipl -g run_tests -t halt tests/reglas_tests.pl           # 39 pruebas plunit
+swipl -g run_tests -t halt tests/reglas_tests.pl           # 41 pruebas plunit
 swipl servidor.pl                                          # http://localhost:8091
 ```
 
 En la página, el panel **Situaciones del gemelo** tiene un botón por cada una de las cinco
-situaciones de `PROBLEMA.md`. La pestaña **Preguntas al gemelo** tiene las cinco preguntas
+situaciones de `PROBLEMA.md`. Cada botón abre sus **datos de entrada** (horas del inicio, del
+servidor y del teléfono; tu pronóstico y el reglamento de cada quiniela; cuándo llegó el VAR
+y si hay registro oficial; el orden de los criterios de desempate; el valor del bono de
+campeón) y **ejecuta** la consulta en Prolog con esos datos: `situacion_reporte/3` arma los
+cambios a los hechos, corre las reglas dentro de `con_hipotesis/2` y restaura los hechos al
+terminar. La conclusión se construye con lo que respondieron las reglas, y la página muestra
+la consulta, los hechos cambiados y los milisegundos de inferencia. La pestaña **Preguntas al gemelo** tiene las cinco preguntas
 de «Por qué no basta un script». El ranking, el formulario de pronóstico y el fixture se
 mantienen como en la página de Erlang, pero ahora los decide Prolog.
 

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiniela Mundial 2026 · Gemelo digital (Prolog)</title>
-<link rel="stylesheet" href="/web/tailwind.css?v=1">
-<link rel="stylesheet" href="/web/estilo.css?v=1">
+<link rel="stylesheet" href="/web/tailwind.css?v=2">
+<link rel="stylesheet" href="/web/estilo.css?v=2">
 </head>
 <body class="min-h-full bg-background text-on-surface antialiased">
 <header class="fixed top-0 left-0 right-0 z-50 bg-primary-container shadow-[0_1px_8px_rgba(0,0,0,0.2)]">
@@ -75,6 +75,14 @@
     <button data-sit="4" class="b-sit text-left bg-surface-container-low hover:bg-surface-container-high rounded-lg p-space-md shadow-sm flex flex-col gap-1 border-l-4 border-secondary"><span class="font-label-sm text-label-sm uppercase text-secondary">Situaci&oacute;n 4</span><span class="font-headline-sm text-label-lg font-bold text-on-surface">Tres empatados en el tercer lugar</span><span class="font-body-sm text-body-sm text-on-surface-variant">Criterios de desempate por quiniela</span></button>
     <button data-sit="5" class="b-sit text-left bg-surface-container-low hover:bg-surface-container-high rounded-lg p-space-md shadow-sm flex flex-col gap-1 border-l-4 border-secondary"><span class="font-label-sm text-label-sm uppercase text-secondary">Situaci&oacute;n 5</span><span class="font-headline-sm text-label-lg font-bold text-on-surface">&iquest;Todav&iacute;a puede ganar?</span><span class="font-body-sm text-body-sm text-on-surface-variant">Puede, ya no puede o depende</span></button>
    </div>
+   <form id="sit-form" hidden class="mx-space-md mb-space-md bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+     <span class="font-label-md text-label-md uppercase text-on-surface-variant">Datos de entrada &mdash; c&aacute;mbialos y ejecuta</span>
+     <button type="submit" class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-container text-on-secondary px-space-lg py-2 rounded-lg font-label-lg text-label-lg font-bold shadow-md active:scale-95"><span class="material-symbols-outlined text-[18px]">play_arrow</span>Ejecutar en Prolog</button>
+    </div>
+    <div id="sit-campos" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-space-sm"></div>
+    <p id="sit-ayuda" class="font-body-sm text-body-sm text-on-surface-variant"></p>
+   </form>
    <div id="sit-res" class="px-space-md pb-space-md">
     <p class="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low rounded-lg p-space-md">Presiona una situaci&oacute;n para ver c&oacute;mo la razona el gemelo.</p>
    </div>
@@ -182,6 +190,6 @@
  <span>Escala reducida del ejercicio: 6 participantes, 2 quinielas, 7 partidos</span>
 </footer>
 </main>
-<script src="/web/app.js?v=1"></script>
+<script src="/web/app.js?v=2"></script>
 </body>
 </html>

@@ -141,4 +141,4 @@ Top 5 procesos por memoria, cola de mensajes y reducciones (`recon:proc_count/2`
 ## Extension: gemelo digital en Prolog
 
 - Enunciado: [gemelo/PROBLEMA.md](gemelo/PROBLEMA.md) · contexto: [gemelo/CONTEXTO_AGENTES.md](gemelo/CONTEXTO_AGENTES.md)
-- Implementación en SWI-Prolog (hechos, reglas, servidor web con las 5 situaciones como botones, 39 pruebas plunit): [gemelo/README.md](gemelo/README.md) — `cd gemelo && swipl servidor.pl` → http://localhost:8091
+- Implementación en SWI-Prolog (hechos, reglas, servidor web con las 5 situaciones como botones, 41 pruebas plunit): [gemelo/README.md](gemelo/README.md) — `cd gemelo && swipl servidor.pl` → http://localhost:8091

@@ -167,8 +167,12 @@ api_reiniciar(_) :-
     responder(_{ok: true}).
 
 % ---------------------------------------------------------------- situaciones y preguntas
-api_situacion(N, _) :-
-    (   atom_number(N, I), situacion_reporte(I, R) -> responder(R)
+api_situacion(N, Peticion) :-
+    (   memberchk(search(Qs), Peticion) -> true ; Qs = [] ),
+    findall(K-V, member(K=V, Qs), Pares0),
+    sort(1, @<, Pares0, Pares),                % una sola entrada por parametro
+    dict_pairs(Params, _, Pares),
+    (   atom_number(N, I), situacion_reporte(I, Params, R) -> responder(R)
     ;   reply_json_dict(_{error: "situación desconocida"}, [status(404)])
     ).
 
