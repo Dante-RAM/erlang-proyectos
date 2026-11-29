@@ -137,3 +137,7 @@ Top 5 procesos por memoria, cola de mensajes y reducciones (`recon:proc_count/2`
 - [ ] Publicar el Gist del manual (`docs/MANUAL_USUARIO.md`)
 - [x] Probar en OTP 27 (VM AWS) y OTP 27 (Ubuntu 24.04 en VirtualBox, kerl): 73 pruebas en verde
 - [x] Modo demo (pausa por ventana), partidos abiertos tras la simulación, panel "Mis pronósticos"
+
+## Extension: gemelo digital en Prolog
+
+- Enunciado: [gemelo/PROBLEMA.md](gemelo/PROBLEMA.md) · contexto: [gemelo/CONTEXTO_AGENTES.md](gemelo/CONTEXTO_AGENTES.md)
